@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="AZ Payroll">
+<meta name="theme-color" content="#080808">
+<title>AZ Management — Payroll</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#080808; --surface:#111113; --surface2:#18181b;
+    --line:#212124; --line2:#2c2c30;
+    --rose:#f43f5e; --rose-soft:#1a0a0f; --rose-line:#4a1626;
+    --blue:#3b82f6; --blue-soft:#0a1020; --blue-line:#1e3a6e;
+    --text:#ededed; --muted:#8a8a8f; --dim:#56565b; --faint:#34343a;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { background:var(--bg); }
+  body {
+    font-family:'Inter',-apple-system,system-ui,sans-serif;
+    color:var(--text); font-size:14px;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .mono { font-family:'JetBrains Mono',ui-monospace,monospace; }
+
+  /* HEADER */
+  header {
+    border-bottom:1px solid var(--line);
+    padding:16px 20px; padding-top:calc(16px + env(safe-area-inset-top));
+    display:flex; align-items:center; justify-content:space-between;
+    position:sticky; top:0; z-index:50;
+    background:rgba(8,8,8,0.88); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+    flex-wrap:wrap; gap:10px;
+  }
+  .logo { display:flex; align-items:baseline; gap:9px; }
+  .logo-mark { font-size:14px; font-weight:800; letter-spacing:0.16em; text-transform:uppercase; }
+  .logo-dot { color:var(--rose); }
+  .logo-sub { font-size:10px; font-weight:500; letter-spacing:0.16em; text-transform:uppercase; color:var(--faint); }
+  .tabs { display:flex; gap:4px; }
+  .tab { background:transparent; border:1px solid transparent; color:var(--dim); padding:7px 13px; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer; letter-spacing:0.03em; transition:all .15s; font-family:inherit; }
+  .tab.active { background:var(--surface2); border-color:var(--line2); color:var(--text); }
+
+  /* PAGE */
+  .page { padding:26px 20px 100px; max-width:940px; margin:0 auto; }
+  .eyebrow { font-size:10px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:var(--dim); margin-bottom:14px; }
+
+  /* PANELS */
+  .panel { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:20px 22px; }
+  .panel-rose { background:var(--rose-soft); border:1px solid var(--rose-line); border-radius:12px; padding:20px 22px; }
+
+  /* GRIDS */
+  .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .grid-cell { background:var(--surface); padding:20px 22px; min-width:0; }
+  .cards-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .cards-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+
+  /* FIGURES */
+  .figure { font-family:'JetBrains Mono',monospace; font-size:26px; font-weight:600; line-height:1; letter-spacing:-0.02em; margin-bottom:6px; }
+  .figure-sm { font-family:'JetBrains Mono',monospace; font-size:18px; font-weight:600; letter-spacing:-0.01em; }
+  .c-rose { color:var(--rose); } .c-blue { color:var(--blue); } .c-dim { color:var(--dim); }
+  .caption { font-size:11px; color:var(--dim); letter-spacing:0.02em; }
+
+  /* FORM */
+  .field { margin-bottom:18px; }
+  .field-label { font-size:11px; font-weight:600; color:var(--muted); letter-spacing:0.06em; text-transform:uppercase; margin-bottom:8px; display:block; }
+  input, select, textarea {
+    background:var(--surface2); border:1px solid var(--line2); border-radius:8px;
+    color:var(--text); padding:11px 14px; font-size:16px; width:100%; outline:none;
+    font-family:inherit; transition:border-color .15s;
+  }
+  select { appearance:none; -webkit-appearance:none; cursor:pointer;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2356565b' d='M6 8L2 4h8z'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 14px center; padding-right:36px;
+  }
+  textarea { resize:vertical; min-height:70px; }
+  input:focus, select:focus, textarea:focus { border-color:var(--rose); }
+  input[type=number]::-webkit-inner-spin-button { opacity:.25; }
+  ::placeholder { color:var(--faint); }
+
+  /* BUTTONS */
+  .btn { background:var(--rose); border:none; color:#fff; padding:12px 24px; border-radius:8px; font-size:14px; font-weight:700; cursor:pointer; letter-spacing:0.02em; font-family:inherit; }
+  .btn-ghost { background:transparent; border:1px solid var(--line2); color:var(--muted); padding:10px 18px; border-radius:8px; font-size:12px; font-weight:500; cursor:pointer; font-family:inherit; }
+  .btn-icon { background:transparent; border:none; color:var(--faint); font-size:14px; cursor:pointer; padding:4px 7px; border-radius:6px; font-family:inherit; }
+  .btn-full { width:100%; }
+
+  /* LEDGER */
+  .ledger { display:flex; justify-content:space-between; align-items:baseline; padding:9px 0; border-bottom:1px solid var(--line); font-size:13px; color:var(--muted); }
+  .ledger:last-child { border-bottom:none; }
+  .ledger-val { font-family:'JetBrains Mono',monospace; color:var(--text); font-weight:500; }
+
+  /* TAGS */
+  .tag { display:inline-flex; align-items:center; font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:600; padding:2px 8px; border-radius:20px; letter-spacing:0.01em; background:var(--surface2); border:1px solid var(--line2); color:var(--muted); }
+  .tag-rose { background:var(--rose-soft); border-color:var(--rose-line); color:var(--rose); }
+  .tag-blue { background:var(--blue-soft); border-color:var(--blue-line); color:var(--blue); }
+
+  .divider { border-top:1px solid var(--line); margin:28px 0; }
+  .row-item { border-bottom:1px solid var(--line); padding:16px 0; display:flex; align-items:center; justify-content:space-between; gap:14px; }
+  .empty { color:var(--faint); text-align:center; padding:64px 0; font-size:13px; letter-spacing:0.02em; }
+
+  .row-head { display:flex; align-items:baseline; gap:8px; margin-bottom:7px; }
+  .row-name { font-size:13px; font-weight:700; }
+  .row-date { font-size:11px; color:var(--dim); }
+  .tag-row { display:flex; gap:6px; flex-wrap:wrap; }
+  .row-note { font-size:11px; color:var(--dim); margin-top:7px; line-height:1.5; }
+  .row-right { text-align:right; min-width:76px; }
+
+  .pending { font-size:10px; letter-spacing:0.04em; }
+
+  /* TOAST */
+  #toast {
+    position:fixed; bottom:calc(28px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%) translateY(8px);
+    background:var(--rose); color:#fff; padding:11px 22px; border-radius:10px;
+    font-size:13px; font-weight:700; z-index:999; opacity:0; pointer-events:none;
+    transition:opacity .2s, transform .2s; box-shadow:0 8px 32px rgba(244,63,94,0.35);
+  }
+  #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* MODAL */
+  .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,0.7); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); z-index:100; display:flex; align-items:center; justify-content:center; padding:20px; }
+  .modal { width:100%; max-width:320px; }
+
+  /* RESPONSIVE */
+  @media (max-width:720px) {
+    .grid-3 { grid-template-columns:1fr 1fr; }
+    .cards-3 { grid-template-columns:1fr 1fr; }
+  }
+  @media (max-width:480px) {
+    .grid-3, .cards-3, .cards-2 { grid-template-columns:1fr; }
+    header { flex-direction:column; align-items:flex-start; }
+    .page { padding:24px 16px 90px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <span class="logo-mark">AZ<span class="logo-dot">·</span>Management</span>
+    <span class="logo-sub">Payroll</span>
+  </div>
+  <div class="tabs">
+    <button class="tab active" data-tab="dashboard">Dashboard</button>
+    <button class="tab" data-tab="log">Log shift</button>
+    <button class="tab" data-tab="monthly">Payroll</button>
+  </div>
+</header>
+
+<div class="page" id="page"></div>
+<div id="toast"></div>
+<div id="modal-root"></div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────────────────────
+const DEFAULT_CHATTERS = ["Chatter 1","Chatter 2","Chatter 3"];
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const K_CHATTERS = "az_chatters", K_SHIFTS = "az_shifts";
+
+let state = {
+  chatters: load(K_CHATTERS) || DEFAULT_CHATTERS.map(n => ({ name:n })),
+  shifts: load(K_SHIFTS) || [],
+  tab: "dashboard",
+  history: null,        // chatterIndex or null
+  monthSel: monthKey(today()),
+};
+
+function load(k){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch(e){ return null; } }
+function persist(){ try { localStorage.setItem(K_CHATTERS, JSON.stringify(state.chatters)); localStorage.setItem(K_SHIFTS, JSON.stringify(state.shifts)); } catch(e){} }
+
+// ─── PAY LOGIC ───────────────────────────────────────────────────────────────
+function perfBonus(ca){ if(ca<300) return 0; return Math.min(Math.floor((ca-300)/100)+1,10)*10; }
+function calcPay(ca, peer=0){
+  const base=16, commission=+(ca*0.04).toFixed(2), perf=perfBonus(ca), peerB=peer*5;
+  return { base, commission, perf, peer:peerB, total: base+commission+perf+peerB };
+}
+function fmt(n){ return "$"+Number(n).toFixed(2); }
+function today(){ return new Date().toISOString().slice(0,10); }
+function monthKey(d){ return d.slice(0,7); }
+function fmtMonth(mk){ const [y,m]=mk.split("-"); return MONTHS[parseInt(m)-1]+" "+y; }
+function fmtDate(d){ const dt=new Date(d+"T12:00:00"); return dt.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"}); }
+function esc(str){ return (str||"").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+// ─── TOAST ───────────────────────────────────────────────────────────────────
+let toastTimer;
+function flash(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> t.classList.remove("show"), 2200);
+}
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+function render(){
+  document.querySelectorAll(".tab").forEach(b =>
+    b.classList.toggle("active", b.dataset.tab === state.tab && state.history === null));
+  const page = document.getElementById("page");
+
+  if (state.history !== null) { page.innerHTML = viewHistory(state.history); return; }
+  if (state.tab === "dashboard") page.innerHTML = viewDashboard();
+  else if (state.tab === "log") page.innerHTML = viewLog();
+  else if (state.tab === "monthly") page.innerHTML = viewMonthly();
+}
+
+// ─── DASHBOARD ───────────────────────────────────────────────────────────────
+function viewDashboard(){
+  const mk = monthKey(today());
+  const m = state.shifts.filter(s => monthKey(s.date)===mk);
+  const totalCA = m.reduce((a,x)=>a+x.ca,0);
+  const totalPay = m.reduce((a,x)=>a+calcPay(x.ca,x.peerErrors).total,0);
+  const best = m.reduce((b,x)=> x.ca>(b?b.ca:-1)?x:b, null);
+
+  // missing banner
+  const t = today();
+  const missing = state.chatters.filter((_,i)=> !state.shifts.find(s=>s.chatterIndex===i && s.date===t));
+  let banner = "";
+  if (missing.length) {
+    banner = `<div class="panel-rose" style="margin-bottom:22px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+      <div>
+        <div style="font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--rose);margin-bottom:5px">Awaiting today</div>
+        <div style="font-size:13px;color:var(--text)">${missing.map(c=>esc(c.name)).join(" · ")} — no shift logged yet</div>
+      </div>
+      <button class="btn" onclick="go('log')">Log now</button>
+    </div>`;
+  }
+
+  // team summary
+  const summary = `<div style="margin-bottom:28px">
+    <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px">
+      <div class="eyebrow" style="margin-bottom:0">Team · ${fmtMonth(mk)}</div>
+      ${best?`<div style="font-size:11px;color:var(--dim)">Top shift — <span class="c-blue">${esc(state.chatters[best.chatterIndex]?.name)}</span> ${fmt(best.ca)}</div>`:""}
+    </div>
+    <div class="grid-3">
+      <div class="grid-cell"><div class="figure c-rose">${fmt(totalCA)}</div><div class="caption">Revenue generated</div></div>
+      <div class="grid-cell"><div class="figure c-blue">${fmt(totalPay)}</div><div class="caption">Total payroll due</div></div>
+      <div class="grid-cell"><div class="figure">${m.length}</div><div class="caption">Shifts logged</div></div>
+    </div>
+  </div>`;
+
+  // chatter cards
+  const cards = state.chatters.map((c,i)=>{
+    const cm = state.shifts.filter(s=>s.chatterIndex===i && monthKey(s.date)===mk);
+    const ca = cm.reduce((a,x)=>a+x.ca,0);
+    const pay = cm.reduce((a,x)=>a+calcPay(x.ca,x.peerErrors).total,0);
+    const logged = state.shifts.find(s=>s.chatterIndex===i && s.date===t);
+    return `<div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+        <span style="font-size:13px;font-weight:700;letter-spacing:0.02em">${esc(c.name)}</span>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="pending" style="color:${logged?'var(--blue)':'var(--dim)'}">${logged?'● logged':'○ pending'}</span>
+          <button class="btn-icon" onclick="openRename(${i})" title="Rename">✎</button>
+        </div>
+      </div>
+      <div class="figure c-blue">${fmt(pay)}</div>
+      <div class="caption" style="margin-bottom:18px">due this month</div>
+      <div class="ledger"><span>Revenue</span><span class="ledger-val">${fmt(ca)}</span></div>
+      <div class="ledger"><span>Shifts</span><span class="ledger-val">${cm.length}</span></div>
+      <div class="ledger"><span>Avg / shift</span><span class="ledger-val">${cm.length?fmt(ca/cm.length):"—"}</span></div>
+      <button class="btn-ghost btn-full" style="margin-top:18px" onclick="openHistory(${i})">History</button>
+    </div>`;
+  }).join("");
+
+  // recent
+  let recent = "";
+  if (state.shifts.length) {
+    const rows = [...state.shifts].sort((a,b)=> b.date.localeCompare(a.date) || b.id-a.id).slice(0,6).map(rowItem).join("");
+    recent = `<div class="divider"></div><div class="eyebrow">Recent activity</div>${rows}`;
+  } else {
+    recent = `<div class="empty">No shifts yet — <span class="c-rose" style="cursor:pointer" onclick="go('log')">record the first one</span></div>`;
+  }
+
+  return banner + summary + `<div class="eyebrow">Chatters</div><div class="cards-3" style="margin-bottom:28px">${cards}</div>` + recent;
+}
+
+function rowItem(s){
+  const pay = calcPay(s.ca, s.peerErrors);
+  return `<div class="row-item">
+    <div style="min-width:0">
+      <div class="row-head"><span class="row-name">${esc(state.chatters[s.chatterIndex]?.name)}</span><span class="row-date">${fmtDate(s.date)}</span></div>
+      <div class="tag-row">
+        <span class="tag">CA ${fmt(s.ca)}</span>
+        ${pay.perf>0?`<span class="tag tag-rose">perf +${fmt(pay.perf)}</span>`:""}
+        ${pay.peer>0?`<span class="tag tag-blue">peer +${fmt(pay.peer)}</span>`:""}
+      </div>
+    </div>
+    <div class="row-right"><div class="figure-sm">${fmt(pay.total)}</div><div class="caption">earned</div></div>
+  </div>`;
+}
+
+// ─── LOG SHIFT ───────────────────────────────────────────────────────────────
+function viewLog(){
+  const opts = state.chatters.map((c,i)=>`<option value="${i}">${esc(c.name)}</option>`).join("");
+  return `<div style="max-width:480px">
+    <div class="eyebrow" style="margin-bottom:22px">Record a shift</div>
+    <div class="cards-2">
+      <div class="field"><label class="field-label">Date</label><input type="date" id="f-date" value="${today()}"></div>
+      <div class="field"><label class="field-label">Chatter</label><select id="f-chatter">${opts}</select></div>
+    </div>
+    <div class="field"><label class="field-label">Revenue generated ($)</label><input type="number" id="f-ca" placeholder="0" min="0" step="1" oninput="updatePreview()"></div>
+    <div class="field"><label class="field-label">Peer errors caught</label><input type="number" id="f-peer" placeholder="0" min="0" step="1" value="0" oninput="updatePreview()"><div class="caption" style="margin-top:6px">+$5 each — bonus for catching another chatter's confirmed mistake</div></div>
+    <div class="field"><label class="field-label">Notes</label><textarea id="f-notes" placeholder="Traffic, issues, observations…"></textarea></div>
+    <div id="preview"></div>
+    <button class="btn btn-full" onclick="saveShift()">Save shift</button>
+  </div>`;
+}
+
+function updatePreview(){
+  const ca = parseFloat(document.getElementById("f-ca").value) || 0;
+  const peer = parseInt(document.getElementById("f-peer").value) || 0;
+  const box = document.getElementById("preview");
+  if (ca <= 0) { box.innerHTML = ""; return; }
+  const pay = calcPay(ca, peer);
+  const nextTier = ca<300?300:ca<400?400:ca<500?500:ca<600?600:null;
+  const nextBonus = ca<300?10:ca<400?20:ca<500?30:40;
+  let hint = "";
+  if (nextTier) hint = `<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:11px;color:var(--dim)">${fmt(nextTier-ca)} more to unlock +${fmt(nextBonus)} bonus tier</div>`;
+  else if (ca>=600) hint = `<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:11px;color:var(--rose)">Top bonus tier reached 🔥</div>`;
+  box.innerHTML = `<div class="panel" style="margin-bottom:20px">
+    <div class="eyebrow" style="margin-bottom:14px">Pay breakdown</div>
+    <div class="ledger"><span>Base · 8h × $2</span><span class="ledger-val">${fmt(pay.base)}</span></div>
+    <div class="ledger"><span>Commission · 4%</span><span class="ledger-val">${fmt(pay.commission)}</span></div>
+    <div class="ledger"><span>Performance bonus</span><span class="ledger-val" style="color:${pay.perf>0?'var(--rose)':'var(--dim)'}">${pay.perf>0?'+'+fmt(pay.perf):'—'}</span></div>
+    ${pay.peer>0?`<div class="ledger"><span>Peer bonus</span><span class="ledger-val" style="color:var(--rose)">+${fmt(pay.peer)}</span></div>`:""}
+    <div style="display:flex;justify-content:space-between;align-items:baseline;padding-top:14px">
+      <span style="font-weight:700;font-size:14px">Shift total</span>
+      <span class="mono" style="font-weight:700;color:var(--blue);font-size:22px">${fmt(pay.total)}</span>
+    </div>${hint}
+  </div>`;
+}
+
+function saveShift(){
+  const ca = parseFloat(document.getElementById("f-ca").value);
+  if (!ca && ca !== 0) { flash("Enter a revenue amount"); return; }
+  if (isNaN(ca)) { flash("Enter a revenue amount"); return; }
+  const shift = {
+    id: Date.now(),
+    date: document.getElementById("f-date").value || today(),
+    chatterIndex: parseInt(document.getElementById("f-chatter").value),
+    ca: ca,
+    peerErrors: parseInt(document.getElementById("f-peer").value) || 0,
+    notes: document.getElementById("f-notes").value.trim(),
+  };
+  state.shifts.push(shift);
+  persist();
+  flash("Shift saved ✓");
+  go("dashboard");
+}
+
+// ─── MONTHLY ─────────────────────────────────────────────────────────────────
+function viewMonthly(){
+  const months = [...new Set(state.shifts.map(s=>monthKey(s.date)))].sort((a,b)=>b.localeCompare(a));
+  if (!months.includes(state.monthSel)) state.monthSel = months[0] || monthKey(today());
+  const sel = state.monthSel;
+  const m = state.shifts.filter(s=>monthKey(s.date)===sel);
+  const grand = m.reduce((a,x)=>a+calcPay(x.ca,x.peerErrors).total,0);
+
+  const monthOpts = (months.length?months:[monthKey(today())]).map(mm=>`<option value="${mm}" ${mm===sel?"selected":""}>${fmtMonth(mm)}</option>`).join("");
+
+  const perChatter = state.chatters.map((c,i)=>{
+    const cs = m.filter(s=>s.chatterIndex===i);
+    const ca = cs.reduce((a,x)=>a+x.ca,0);
+    const tb = cs.length*16;
+    const tc = cs.reduce((a,x)=>a+x.ca*0.04,0);
+    const tp = cs.reduce((a,x)=>a+perfBonus(x.ca),0);
+    const tpe = cs.reduce((a,x)=>a+x.peerErrors*5,0);
+    const tot = tb+tc+tp+tpe;
+    return `<div class="panel">
+      <div style="font-size:13px;font-weight:700;letter-spacing:0.02em;margin-bottom:16px">${esc(c.name)}</div>
+      <div class="figure c-rose">${fmt(tot)}</div>
+      <div class="caption" style="margin-bottom:16px">total due · ${cs.length} shifts</div>
+      <div class="ledger"><span>Base</span><span class="ledger-val">${fmt(tb)}</span></div>
+      <div class="ledger"><span>Commission</span><span class="ledger-val">${fmt(tc)}</span></div>
+      <div class="ledger"><span>Performance</span><span class="ledger-val" style="color:${tp>0?'var(--rose)':'var(--dim)'}">${tp>0?'+'+fmt(tp):'—'}</span></div>
+      <div class="ledger"><span>Peer bonus</span><span class="ledger-val" style="color:${tpe>0?'var(--rose)':'var(--dim)'}">${tpe>0?'+'+fmt(tpe):'—'}</span></div>
+    </div>`;
+  }).join("");
+
+  const log = m.length ? [...m].sort((a,b)=>b.date.localeCompare(a.date)).map(s=>{
+    const pay = calcPay(s.ca,s.peerErrors);
+    return `<div class="row-item">
+      <div style="flex:1;min-width:0">
+        <div class="row-head"><span class="row-name">${esc(state.chatters[s.chatterIndex]?.name)}</span><span class="row-date">${fmtDate(s.date)}</span></div>
+        <div class="tag-row"><span class="tag">CA ${fmt(s.ca)}</span>${pay.perf>0?`<span class="tag tag-rose">perf +${fmt(pay.perf)}</span>`:""}${pay.peer>0?`<span class="tag tag-blue">peer +${fmt(pay.peer)}</span>`:""}</div>
+        ${s.notes?`<div class="row-note">${esc(s.notes)}</div>`:""}
+      </div>
+      <div class="row-right"><div class="figure-sm">${fmt(pay.total)}</div><div class="caption">earned</div></div>
+    </div>`;
+  }).join("") : `<div class="empty">No shifts recorded this month</div>`;
+
+  return `<div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:22px;gap:12px;flex-wrap:wrap">
+      <div>
+        <div class="eyebrow">Payroll statement</div>
+        <div style="font-size:13px;color:var(--muted)">Total due this month — <span class="mono c-blue" style="font-weight:700">${fmt(grand)}</span></div>
+      </div>
+      <select style="width:auto;padding:8px 14px;font-size:13px" onchange="setMonth(this.value)">${monthOpts}</select>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <div class="eyebrow" style="margin-bottom:0">Due per chatter</div>
+      <button class="btn-ghost" onclick="exportData()">↓ Export</button>
+    </div>
+    <div class="cards-3" style="margin-bottom:28px">${perChatter}</div>
+    <div class="divider"></div>
+    <div class="eyebrow">Shift log · ${fmtMonth(sel)}</div>${log}`;
+}
+
+function setMonth(v){ state.monthSel = v; render(); }
+
+// ─── HISTORY ─────────────────────────────────────────────────────────────────
+function viewHistory(idx){
+  const name = state.chatters[idx]?.name;
+  const mine = [...state.shifts.filter(s=>s.chatterIndex===idx)].sort((a,b)=>b.date.localeCompare(a.date));
+  const totCA = mine.reduce((a,x)=>a+x.ca,0);
+  const totPay = mine.reduce((a,x)=>a+calcPay(x.ca,x.peerErrors).total,0);
+  const byMonth = {};
+  mine.forEach(s=>{ const k=monthKey(s.date); (byMonth[k]=byMonth[k]||[]).push(s); });
+
+  const blocks = Object.keys(byMonth).sort((a,b)=>b.localeCompare(a)).map(mk=>{
+    const ms = byMonth[mk];
+    const mCA = ms.reduce((a,x)=>a+x.ca,0);
+    const mPay = ms.reduce((a,x)=>a+calcPay(x.ca,x.peerErrors).total,0);
+    const rows = ms.map(s=>{
+      const pay = calcPay(s.ca,s.peerErrors);
+      return `<div class="row-item">
+        <div style="min-width:0">
+          <div style="font-size:13px;font-weight:500;margin-bottom:6px">${fmtDate(s.date)}</div>
+          <div class="tag-row"><span class="tag">CA ${fmt(s.ca)}</span>${pay.perf>0?`<span class="tag tag-rose">+${fmt(pay.perf)}</span>`:""}${pay.peer>0?`<span class="tag tag-blue">peer +${fmt(pay.peer)}</span>`:""}</div>
+          ${s.notes?`<div class="row-note">${esc(s.notes)}</div>`:""}
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="text-align:right"><div class="figure-sm">${fmt(pay.total)}</div><div class="caption">earned</div></div>
+          <button class="btn-icon" onclick="deleteShift(${s.id})" title="Delete">✕</button>
+        </div>
+      </div>`;
+    }).join("");
+    return `<div style="margin-bottom:26px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px">
+        <div class="eyebrow" style="margin-bottom:0">${fmtMonth(mk)}</div>
+        <div class="mono" style="font-size:11px;color:var(--dim)">${fmt(mPay)} · ${fmt(mCA)} CA</div>
+      </div>${rows}
+    </div>`;
+  }).join("");
+
+  return `<div style="display:flex;align-items:center;gap:14px;margin-bottom:26px">
+      <button class="btn-ghost" onclick="closeHistory()">← Back</button>
+      <div class="eyebrow" style="margin-bottom:0">${esc(name)} · full history</div>
+    </div>
+    <div class="grid-3" style="margin-bottom:28px">
+      <div class="grid-cell"><div class="figure c-rose">${fmt(totPay)}</div><div class="caption">Total earned</div></div>
+      <div class="grid-cell"><div class="figure c-blue">${fmt(totCA)}</div><div class="caption">Total revenue</div></div>
+      <div class="grid-cell"><div class="figure">${mine.length}</div><div class="caption">Total shifts</div></div>
+    </div>
+    ${mine.length?blocks:`<div class="empty">No shifts logged for ${esc(name)}</div>`}`;
+}
+
+// ─── ACTIONS ─────────────────────────────────────────────────────────────────
+function go(tab){ state.tab = tab; state.history = null; render(); window.scrollTo(0,0); }
+function openHistory(i){ state.history = i; render(); window.scrollTo(0,0); }
+function closeHistory(){ state.history = null; render(); }
+
+function deleteShift(id){
+  state.shifts = state.shifts.filter(s=>s.id!==id);
+  persist(); flash("Shift removed"); render();
+}
+
+function openRename(i){
+  const root = document.getElementById("modal-root");
+  root.innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()">
+    <div class="panel modal" onclick="event.stopPropagation()">
+      <div class="eyebrow" style="margin-bottom:14px">Rename chatter</div>
+      <input id="rename-input" value="${esc(state.chatters[i].name)}" style="margin-bottom:16px">
+      <div style="display:flex;gap:8px">
+        <button class="btn" style="flex:1" onclick="confirmRename(${i})">Save</button>
+        <button class="btn-ghost" style="flex:1" onclick="closeModal()">Cancel</button>
+      </div>
+    </div>
+  </div>`;
+  const inp = document.getElementById("rename-input");
+  inp.focus(); inp.select();
+  inp.addEventListener("keydown", e=>{ if(e.key==="Enter") confirmRename(i); });
+}
+function confirmRename(i){
+  const v = document.getElementById("rename-input").value.trim();
+  if (v) state.chatters[i].name = v;
+  persist(); closeModal(); flash("Name updated"); render();
+}
+function closeModal(){ document.getElementById("modal-root").innerHTML = ""; }
+
+function exportData(){
+  const rows = [["Date","Chatter","Revenue (CA)","Base","Commission","Perf bonus","Peer bonus","Total","Notes"]];
+  [...state.shifts].sort((a,b)=>a.date.localeCompare(b.date)).forEach(s=>{
+    const p = calcPay(s.ca, s.peerErrors);
+    rows.push([s.date, state.chatters[s.chatterIndex]?.name, s.ca, p.base, p.commission, p.perf, p.peer, p.total, (s.notes||"").replace(/[\n,]/g," ")]);
+  });
+  const csv = rows.map(r=>r.map(c=>`"${String(c)}"`).join(",")).join("\n");
+  const blob = new Blob([csv], {type:"text/csv"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "az-payroll-"+today()+".csv";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  flash("Exported ✓");
+}
+
+// ─── TAB CLICKS ──────────────────────────────────────────────────────────────
+document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", ()=> go(b.dataset.tab)));
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
